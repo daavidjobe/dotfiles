@@ -1,6 +1,10 @@
 local lsp = require 'lsp-zero'
+local lspconfig = require 'lspconfig'
+local cmp = require 'cmp'
 
-require 'lspconfig'.lua_ls.setup {
+-- lsp.preset('recommended')
+
+lspconfig.lua_ls.setup {
   settings = {
     Lua = {
       diagnostics = {
@@ -11,17 +15,23 @@ require 'lspconfig'.lua_ls.setup {
   },
 }
 
-lsp.preset('recommended')
+lspconfig.denols.setup({
+  root_dir = lspconfig.util.root_pattern("deno.json", "deno.jsonc"),
+})
+
+lspconfig.tsserver.setup({
+  root_dir = lspconfig.util.root_pattern("package.json"),
+  single_file_support = false
+})
 
 lsp.ensure_installed({
-  'denols',
   'lua_ls',
   'rust_analyzer'
 })
 
-local cmp = require 'cmp'
+local active_clients = vim.lsp.get_active_clients()
 
-local cmp_mappings = lsp.defaults.cmp_mappings({
+lsp.defaults.cmp_mappings({
   ['<C-p>'] = cmp.mapping.select_prev_item(),
   ['<C-n>'] = cmp.mapping.select_next_item(),
 })
@@ -38,13 +48,21 @@ lsp.on_attach(function(client, bufnr)
   keymap("n", "<leader>vr", function() vim.lsp.buf.references() end, opts)
   keymap("n", "<leader>qq", function() vim.lsp.buf.hover() end, opts)
   keymap("i", "<C-i>", function() vim.lsp.buf.signature_help() end, opts)
+
+  if lspconfig.util.root_pattern("deno.json", "deno.jsonc")(vim.fn.getcwd()) then
+    if client.name == "tsserver" then
+      print "Deno project recognized. Stopping tsserver..."
+      client.stop()
+      return
+    end
+  end
 end)
 
 require("typescript").setup({
   disable_commands = false, -- prevent the plugin from creating Vim commands
-  debug = false,           -- enable debug logging for commands
+  debug = false,            -- enable debug logging for commands
   go_to_source_definition = {
-    fallback = true,       -- fall back to standard LSP definition on failure
+    fallback = true,        -- fall back to standard LSP definition on failure
   },
   single_file_support = false,
 })
