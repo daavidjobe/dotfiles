@@ -1,4 +1,4 @@
-import = [ "~/$(DOTFILES)/alacritty/catppuccin/catppuccin-frappe.yml" ]
+import = [ "~/.config/alacritty/catppuccin/catppuccin-frappe.toml" ]
 live_config_reload = true
 
 [env]
@@ -21,7 +21,7 @@ semantic_escape_chars = "|:\"' {}()[]<>"
 save_to_clipboard = true
 
 [font]
-size = 12
+size = 10
 
   [font.normal]
   family = "JetBrainsMono Nerd Font"
