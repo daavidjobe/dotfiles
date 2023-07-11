@@ -1,4 +1,4 @@
-local lsp = require 'lsp-zero'
+local lsp = require('lsp-zero').preset({})
 local lspconfig = require 'lspconfig'
 local cmp = require 'cmp'
 
@@ -24,17 +24,6 @@ lspconfig.tsserver.setup({
   single_file_support = false
 })
 
-lsp.ensure_installed({
-  'lua_ls',
-  'rust_analyzer'
-})
-
-local active_clients = vim.lsp.get_active_clients()
-
-lsp.defaults.cmp_mappings({
-  ['<C-p>'] = cmp.mapping.select_prev_item(),
-  ['<C-n>'] = cmp.mapping.select_next_item(),
-})
 
 local keymap = vim.keymap.set
 
@@ -48,6 +37,8 @@ lsp.on_attach(function(client, bufnr)
   keymap("n", "<leader>vr", function() vim.lsp.buf.references() end, opts)
   keymap("n", "<leader>qq", function() vim.lsp.buf.hover() end, opts)
   keymap("i", "<C-i>", function() vim.lsp.buf.signature_help() end, opts)
+  keymap("n", "<C-p>", cmp.mapping.select_prev_item, opts)
+  keymap("n", "<C-n>", cmp.mapping.select_next_item, opts)
 
   if lspconfig.util.root_pattern("deno.json", "deno.jsonc")(vim.fn.getcwd()) then
     if client.name == "tsserver" then
@@ -65,21 +56,6 @@ require("typescript").setup({
     fallback = true,        -- fall back to standard LSP definition on failure
   },
   single_file_support = false,
-})
-
-local group = vim.api.nvim_create_augroup("lsp_format_on_save", { clear = false })
-local null_opts = lsp.build_options('null-ls', {
-  on_attach = function(client, bufnr)
-    vim.api.nvim_clear_autocmds({ buffer = bufnr, group = group })
-    vim.api.nvim_create_autocmd("BufWritePre", {
-      buffer = bufnr,
-      group = group,
-      callback = function()
-        vim.lsp.buf.format({ bufnr = bufnr, async = false })
-      end,
-      desc = "[lsp] format on save",
-    })
-  end
 })
 
 lsp.setup()
