@@ -2,7 +2,6 @@ return require "packer".startup(function(use)
   use "wbthomason/packer.nvim"
 
   use({ "catppuccin/nvim", as = "catppuccin" })
-  use "f-person/auto-dark-mode.nvim"
 
   use "christoomey/vim-tmux-navigator"
 

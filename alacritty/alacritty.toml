@@ -9,8 +9,8 @@ opacity = 1
 decorations = "none"
 
   [window.padding]
-  x = 5
-  y = 5
+  x = 0
+  y = 0
 
 [scrolling]
 history = 10_000
@@ -21,7 +21,7 @@ semantic_escape_chars = "|:\"' {}()[]<>"
 save_to_clipboard = true
 
 [font]
-size = 10
+size = 13
 
   [font.normal]
   family = "JetBrainsMono Nerd Font"
