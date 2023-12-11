@@ -15,6 +15,14 @@ local plugins = {
   { "catppuccin/nvim", name = "catppuccin", priority = 1000 },
 
   {
+    "vimwiki/vimwiki",
+    init = function()
+      vim.g.vimwiki_list = { { path = '~/Dropbox/vimwiki/', syntax = 'markdown', ext = '.md' } }
+    end,
+    lazy = false
+  },
+
+  {
     "nvim-tree/nvim-web-devicons",
     config = function(_, opts)
       require("nvim-web-devicons").setup(opts)
