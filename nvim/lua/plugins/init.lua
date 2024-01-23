@@ -12,6 +12,16 @@ local plugins = {
     }
   },
 
+  {
+    "rest-nvim/rest.nvim",
+    dependencies = { { "nvim-lua/plenary.nvim" } },
+    config = function()
+      local rest = require "rest-nvim"
+      rest.setup(require "plugins.configs.rest")
+    end,
+    lazy = false
+  },
+
   { "catppuccin/nvim", name = "catppuccin", priority = 1000 },
 
   {

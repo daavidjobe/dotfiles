@@ -57,6 +57,9 @@ M.general = {
       end,
       "LSP formatting",
     },
+
+    ["<leader>qq"] = { "<Plug>RestNvim", "Run curl wrapper" }
+
   },
 
   t = {
@@ -436,7 +439,7 @@ M.gitsigns = {
         require("gitsigns").toggle_deleted()
       end,
       "Toggle deleted",
-    },
+    }
   },
 }
 

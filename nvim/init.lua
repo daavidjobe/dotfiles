@@ -1,4 +1,3 @@
-require "core"
 
 require("core.utils").load_mappings()
 
@@ -11,3 +10,4 @@ end
 
 vim.opt.rtp:prepend(lazypath)
 require "plugins"
+require "core"

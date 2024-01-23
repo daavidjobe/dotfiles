@@ -1,5 +1,6 @@
 local options = {
-  ensure_installed = { "lua", "rust", "typescript" },
+  auto_install = true,
+  ensure_installed = { "lua", "rust", "typescript", "jsonc", "http" },
 
   highlight = {
     enable = true,

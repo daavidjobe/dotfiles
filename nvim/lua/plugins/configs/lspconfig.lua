@@ -13,6 +13,14 @@ local on_attach = function(client, bufnr)
       return
     end
   end
+
+  if lspconfig.util.root_pattern("package.json")(vim.fn.getcwd()) then
+    if client.name == "denols" then
+      client.stop()
+      return
+    end
+  end
+
 end
 
 local capabilities = vim.lsp.protocol.make_client_capabilities()
