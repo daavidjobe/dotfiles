@@ -66,7 +66,7 @@ require("lspconfig").lua_ls.setup {
   },
 }
 
-local servers = { "rust_analyzer", "denols", "tsserver" }
+local servers = { "rust_analyzer", "denols", "tsserver", "eslint" }
 
 for _, lsp in ipairs(servers) do
   lspconfig[lsp].setup {
