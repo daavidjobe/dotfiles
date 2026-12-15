@@ -1,5 +1,3 @@
-import = [ "~/.config/alacritty/catppuccin/catppuccin-frappe.toml" ]
-live_config_reload = true
 
 [env]
 TERM = "xterm-256color"
@@ -57,3 +55,23 @@ action = "Quit"
 key = "F"
 mods = "Control"
 action = "ToggleFullscreen"
+
+[[keyboard.bindings]]
+key = "V"
+mods = "Control|Shift"
+action = "Paste"
+
+[[keyboard.bindings]]
+key = "C"
+mods = "Control|Shift"
+action = "Copy"
+
+# Shift+Enter inserts a newline in Claude Code (sent as Meta+Enter)
+[[keyboard.bindings]]
+key = "Return"
+mods = "Shift"
+chars = "\u001B\r"
+
+[general]
+import = [ "~/.config/alacritty/catppuccin/catppuccin-frappe.toml" ]
+live_config_reload = true

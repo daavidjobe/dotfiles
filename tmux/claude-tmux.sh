@@ -5,6 +5,12 @@
 #
 #   claude-tmux.sh count   -> status-right segment, e.g. "⚠2 ✓3" (waiting / finished)
 #   claude-tmux.sh next    -> switch to the next window that needs you (wait first, then done)
+#   claude-tmux.sh save    -> tmux-resurrect post-save hook: remember pane -> conversation
+#   claude-tmux.sh resume  -> tmux-resurrect restore command: claude --resume <same id>
+#
+# To drop all of this: delete this file, the "Claude Code sessions" block in
+# tmux.conf, and the hooks mentioning @claude_ in ~/.claude/settings.json
+# (+ alfred's claude/settings.json). Tabs then fall back to folder names.
 
 states() {
   tmux list-windows -a -F '#{@claude_state} #{session_name}:#{window_index}'
@@ -25,9 +31,29 @@ capture() {
   [ ${#} -gt 0 ] && tmux "$@"
 }
 
+# Snapshot of which pane held which Claude conversation, written right after
+# every tmux-resurrect save so the pane keys match the saved layout.
+MAP="${XDG_STATE_HOME:-$HOME/.local/state}/claude-tmux/panes.tsv"
+
 case "$1" in
   capture)
     capture
+    ;;
+  save)
+    # resurrect hook: session:window.pane <TAB> conversation id <TAB> frozen name
+    mkdir -p "$(dirname "$MAP")"
+    tmux list-panes -a -F '#{session_name}:#{window_index}.#{pane_index}	#{@claude_session_id}	#{@claude_name}' \
+      | awk -F'\t' '$2!=""' > "$MAP.tmp" && mv "$MAP.tmp" "$MAP"
+    ;;
+  resume)
+    # resurrect restore command for panes that ran claude: resume the same
+    # conversation (and tab name) if we know it, otherwise start fresh.
+    key=$(tmux display -p -t "$TMUX_PANE" '#{session_name}:#{window_index}.#{pane_index}')
+    line=$(awk -F'\t' -v k="$key" '$1==k{print; exit}' "$MAP" 2>/dev/null)
+    id=$(printf '%s' "$line" | cut -f2)
+    name=$(printf '%s' "$line" | cut -f3)
+    [ -n "$name" ] && tmux set -w -t "$TMUX_PANE" @claude_name "$name"
+    if [ -n "$id" ]; then exec claude --resume "$id"; else exec claude; fi
     ;;
   count)
     capture 2>/dev/null
