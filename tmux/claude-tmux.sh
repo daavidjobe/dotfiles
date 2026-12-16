@@ -29,6 +29,25 @@ capture() {
       "set -wF -t $p @claude_name \"#{=8:#{E:@claude_title_last}}\" ; set -w -t $p @claude_name_uuid 1"
   done
   [ ${#} -gt 0 ] && tmux "$@"
+  renamed
+}
+
+# An explicit /rename beats the frozen name. Claude Code records it in the
+# transcript as a "custom-title" line; only panes whose title no longer
+# matches their frozen name are looked up, so this stays cheap.
+renamed() {
+  projects="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects"
+  tab=$(printf '\t')
+  tmux list-panes -a -F "#{?#{==:#{pane_current_command},claude},#{pane_id}${tab}#{@claude_session_id}${tab}#{s/^[^ ]+ //:pane_title}${tab}#{@claude_name},}" |
+  while IFS="$tab" read -r pane sid title name; do
+    [ -n "$pane" ] && [ -n "$sid" ] && [ "$title" != "$name" ] || continue
+    for f in "$projects"/*/"$sid".jsonl; do
+      [ -f "$f" ] || continue
+      t=$(grep -F '"type":"custom-title"' "$f" | tail -n 1 | jq -r '.customTitle // empty')
+      [ -n "$t" ] && [ "$t" != "$name" ] && tmux set -w -t "$pane" @claude_name "$t" \; set -wu -t "$pane" @claude_name_uuid
+      break
+    done
+  done
 }
 
 # Snapshot of which pane held which Claude conversation, written right after
@@ -38,6 +57,18 @@ MAP="${XDG_STATE_HOME:-$HOME/.local/state}/claude-tmux/panes.tsv"
 case "$1" in
   capture)
     capture
+    ;;
+  start)
+    # SessionStart hook (JSON on stdin): remember the pane's conversation id.
+    # A different conversation in this pane (new claude, /clear, resuming
+    # another one) drops the frozen name so the tab re-captures its topic.
+    [ -n "$TMUX_PANE" ] || exit 0
+    id=$(jq -r '.session_id // empty')
+    [ -n "$id" ] || exit 0
+    old=$(tmux display -p -t "$TMUX_PANE" '#{@claude_session_id}')
+    [ "$id" != "$old" ] && tmux set -wu -t "$TMUX_PANE" @claude_name \; \
+      set -wu -t "$TMUX_PANE" @claude_name_uuid
+    tmux set -pq -t "$TMUX_PANE" @claude_session_id "$id"
     ;;
   save)
     # resurrect hook: session:window.pane <TAB> conversation id <TAB> frozen name
@@ -53,6 +84,8 @@ case "$1" in
     id=$(printf '%s' "$line" | cut -f2)
     name=$(printf '%s' "$line" | cut -f3)
     [ -n "$name" ] && tmux set -w -t "$TMUX_PANE" @claude_name "$name"
+    # Same id as the coming SessionStart, so start keeps the restored name.
+    [ -n "$id" ] && tmux set -p -t "$TMUX_PANE" @claude_session_id "$id"
     if [ -n "$id" ]; then exec claude --resume "$id"; else exec claude; fi
     ;;
   count)
