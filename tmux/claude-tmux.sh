@@ -21,7 +21,7 @@ states() {
 # (@claude_topic_ready / @claude_uuid_ready); one tmux call for all panes.
 capture() {
   set --
-  for p in $(tmux list-panes -a -F '#{?#{==:#{pane_current_command},claude},#{pane_id},}'); do
+  for p in $(tmux list-panes -a -F '#{?#{E:@claude_is},#{pane_id},}'); do
     [ ${#} -gt 0 ] && set -- "$@" ';'
     set -- "$@" if -F -t "$p" '#{E:@claude_topic_ready}' \
       "set -wF -t $p @claude_name \"#{s/^[^ ]+ //:pane_title}\" ; set -wu -t $p @claude_name_uuid" \
@@ -38,7 +38,7 @@ capture() {
 renamed() {
   projects="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects"
   tab=$(printf '\t')
-  tmux list-panes -a -F "#{?#{==:#{pane_current_command},claude},#{pane_id}${tab}#{@claude_session_id}${tab}#{s/^[^ ]+ //:pane_title}${tab}#{@claude_name},}" |
+  tmux list-panes -a -F "#{?#{E:@claude_is},#{pane_id}${tab}#{@claude_session_id}${tab}#{s/^[^ ]+ //:pane_title}${tab}#{@claude_name},}" |
   while IFS="$tab" read -r pane sid title name; do
     [ -n "$pane" ] && [ -n "$sid" ] && [ "$title" != "$name" ] || continue
     for f in "$projects"/*/"$sid".jsonl; do
